@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tubo MX, llave</title>
+<meta name="theme-color" content="#14202E">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<script>try { if (localStorage.getItem('tubomx.tema') === 'oscuro') document.documentElement.classList.add('oscuro'); } catch (e) {}</script>
+<style>
+@font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: Plex; src: url(fonts/plex-sans-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Plex; src: url(fonts/plex-sans-600.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+:root { --fondo: #EDF1F5; --hoja: #FFF; --hundido: #E1E7ED; --tinta: #14202E; --tinta2: #46566A; --linea: #CBD5DF; --pro: #FFC21A; --pro-tinta: #1B1600; --mal: #C8322B; --ok: #1A7F47; color-scheme: light; }
+.oscuro { --fondo: #111A24; --hoja: #1A2633; --hundido: #0C141C; --tinta: #EEF3F8; --tinta2: #A9B8C8; --linea: #33455A; --mal: #F57F76; --ok: #4FC281; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--fondo); color: var(--tinta); font: 400 16px/1.45 Plex, system-ui, sans-serif; }
+.cab { background: var(--pro); color: var(--pro-tinta); padding: calc(26px + env(safe-area-inset-top, 0px)) 22px 24px; }
+.cab img { width: 48px; height: 48px; border-radius: 12px; display: block; }
+h1 { font: 800 28px/1.1 Archivo, system-ui, sans-serif; font-stretch: 108%; margin: 14px 0 6px; letter-spacing: -.01em; }
+.cab p { margin: 0; font-size: 16.5px; max-width: 34em; }
+main { max-width: 480px; margin: 0 auto; padding: 18px 16px 40px; }
+.hoja { background: var(--hoja); border-radius: 14px; padding: 16px; }
+label { display: block; font-weight: 600; margin: 14px 0 6px; } label:first-child { margin-top: 0; }
+input { width: 100%; height: 50px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--linea); background: var(--fondo); color: var(--tinta); font: inherit; font-size: 17px; }
+input:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid #0A84FF; outline-offset: 2px; }
+.nota { font-size: 14px; color: var(--tinta2); margin: 8px 0 0; }
+button { appearance: none; border: 0; cursor: pointer; font: 600 16.5px Plex, system-ui, sans-serif; border-radius: 12px; min-height: 52px; padding: 0 18px; }
+.prim { width: 100%; margin-top: 18px; background: var(--tinta); color: var(--fondo); }
+.prim:disabled { opacity: .6; cursor: progress; }
+.sec { background: var(--pro); color: var(--pro-tinta); width: 100%; margin-top: 10px; }
+#msg { min-height: 1.4em; margin: 12px 0 0; color: var(--mal); font-weight: 600; }
+textarea { width: 100%; min-height: 150px; margin-top: 10px; padding: 12px; border-radius: 10px; border: 1.5px solid var(--linea); background: var(--fondo); color: var(--tinta); font: 13.5px/1.4 ui-monospace, Menlo, monospace; word-break: break-all; resize: vertical; }
+h2 { font: 750 21px/1.15 Archivo, system-ui, sans-serif; margin: 0 0 6px; }
+.ok { color: var(--ok); font-weight: 600; min-height: 1.4em; margin: 10px 0 0; }
+ol { margin: 14px 0 0; padding-left: 22px; } li { margin: 4px 0; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="cab">
+  <img src="icons/favicon.svg" alt="">
+  <h1 id="t">Tubo MX</h1>
+  <p id="d">Cargando…</p>
+</div>
+<main>
+  <form id="f" class="hoja" onsubmit="return false" novalidate hidden>
+    <label for="u">Usuario</label>
+    <input id="u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <label for="p">Contraseña</label>
+    <input id="p" name="password" type="password" autocomplete="current-password" required>
+    <div id="dos" hidden>
+      <label for="p2">Repite la contraseña</label>
+      <input id="p2" type="password" autocomplete="new-password">
+      <p class="nota">Mínimo 12 caracteres. Mejor una frase de varias palabras que no uses en otro lado. Guárdala bien: si se pierde, el contenido no se puede recuperar.</p>
+    </div>
+    <button type="submit" class="prim" id="ir">Continuar</button>
+    <p id="msg" role="alert" aria-live="assertive"></p>
+  </form>
+  <section id="res" class="hoja" hidden>
+    <h2>Listo</h2>
+    <p>Copia este código y pégalo en tu chat con Claude. No contiene tu contraseña y solo sirve para esa conversación.</p>
+    <textarea id="cod" readonly aria-label="Código para Claude"></textarea>
+    <button type="button" class="sec" id="cp">Copiar código</button>
+    <p class="ok" id="cpm" role="status"></p>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var IT = 600000, te = new TextEncoder(), C = window.crypto && window.crypto.subtle;
+  var AAD = te.encode('tubomx-llave-v1'), AADC = te.encode('tubomx-claude-v1');
+  var $ = function (i) { return document.getElementById(i); };
+  var q = new URLSearchParams(location.hash.slice(1)), pk = q.get('pk'), nueva = q.has('nueva');
+  function b64(u) { var s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function d64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function texto(t, d) { $('t').textContent = t; $('d').textContent = d; }
+  function msg(t) { $('msg').textContent = t || ''; }
+  function sec(u, p) { return te.encode(u.normalize('NFC').trim().toLowerCase() + '\n' + p.normalize('NFC')); }
+  async function kek(u, p, sal, it, uso) {
+    var base = await C.importKey('raw', sec(u, p), 'PBKDF2', false, ['deriveKey']);
+    return C.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: it }, base, { name: 'AES-GCM', length: 256 }, false, [uso]);
+  }
+  async function envuelve(u, p, dek) {
+    var s = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var k = await kek(u, p, s, IT, 'encrypt');
+    return { s: b64(s), iv: b64(iv), k: b64(new Uint8Array(await C.encrypt({ name: 'AES-GCM', iv: iv, additionalData: AAD }, k, dek))) };
+  }
+  async function desenvuelve(u, p, L) {
+    for (var i = 0; i < L.u.length; i++) {
+      var e = L.u[i], k = await kek(u, p, d64(e.s), L.it, 'decrypt');
+      try { return new Uint8Array(await C.decrypt({ name: 'AES-GCM', iv: d64(e.iv), additionalData: AAD }, k, d64(e.k))); } catch (x) {}
+    }
+    return null;
+  }
+  /* La llave de datos viaja cifrada para la sesión de Claude que generó el enlace (ECDH P-256 y HKDF) */
+  async function paraClaude(dek, e) {
+    var pub = await C.importKey('raw', d64(pk), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    var ef = await C.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+    var bits = await C.deriveBits({ name: 'ECDH', public: pub }, ef.privateKey, 256);
+    var efp = new Uint8Array(await C.exportKey('raw', ef.publicKey));
+    var hk = await C.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+    var k = await C.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: efp, info: AADC }, hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    var h = e ? new Uint8Array(await C.digest('SHA-256', te.encode(JSON.stringify(e)))) : new Uint8Array(32);
+    var pl = new Uint8Array(64); pl.set(dek, 0); pl.set(h, 32);
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var c = new Uint8Array(await C.encrypt({ name: 'AES-GCM', iv: iv, additionalData: AADC }, k, pl));
+    return 'TMX1.' + b64(te.encode(JSON.stringify({ v: 1, m: e ? 'nueva' : 'acceso', e: e, p: b64(efp), iv: b64(iv), c: b64(c) })));
+  }
+  function muestra(cod) {
+    $('f').hidden = true; $('res').hidden = false; $('cod').value = cod;
+    texto(nueva ? 'Usuario creado' : 'Acceso listo', 'Falta un paso: pega el código en el chat.');
+    $('p').value = ''; if ($('p2')) $('p2').value = '';
+  }
+  $('cp').onclick = function () {
+    var t = $('cod'); t.focus(); t.select();
+    var ok = function () { $('cpm').textContent = 'Copiado. Ahora pégalo en el chat.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(ok, function () { document.execCommand('copy'); ok(); });
+    else { document.execCommand('copy'); ok(); }
+  };
+
+  if (!C || !window.TextEncoder || !''.normalize) { texto('Tubo MX', 'Este navegador no puede crear la llave. Ábrelo en Chrome, Safari o Edge recientes.'); return; }
+  if (!pk) { texto('Enlace incompleto', 'Este enlace no trae la llave de la sesión de Claude. Pide uno nuevo en el chat.'); return; }
+  try { atob(pk.replace(/-/g, '+').replace(/_/g, '/') + '=='.slice(0, (4 - pk.length % 4) % 4)); } catch (x) { texto('Enlace incompleto', 'El enlace llegó cortado. Cópialo completo desde el chat.'); return; }
+
+  if (nueva) {
+    texto('Crea tu usuario', 'Elige el usuario y la contraseña con los que se abrirá la app. Tu contraseña no sale de este teléfono.');
+    $('dos').hidden = false; $('p').setAttribute('autocomplete', 'new-password'); $('ir').textContent = 'Crear usuario';
+  } else {
+    texto('Dale acceso a Claude', 'Escribe tu usuario y contraseña. Se comprueban aquí mismo y no salen de este teléfono.');
+    $('ir').textContent = 'Generar código';
+  }
+  $('f').hidden = false;
+
+  $('f').addEventListener('submit', async function (ev) {
+    ev.preventDefault(); msg('');
+    var u = $('u').value, p = $('p').value, nu = u.normalize('NFC').trim().toLowerCase();
+    if (nu.length < 3) return msg('El usuario necesita al menos 3 caracteres.');
+    if (!p) return msg('Escribe la contraseña.');
+    if (nueva) {
+      if (p.length < 12) return msg('La contraseña necesita al menos 12 caracteres.');
+      if (p.normalize('NFC').trim().toLowerCase() === nu) return msg('La contraseña no puede ser igual al usuario.');
+      if (p !== $('p2').value) return msg('Las contraseñas no coinciden.');
+    }
+    var b = $('ir'), et = b.textContent; b.disabled = true; b.textContent = 'Un momento…';
+    try {
+      if (nueva) {
+        var dek = crypto.getRandomValues(new Uint8Array(32)), e = await envuelve(u, p, dek);
+        var prueba = await desenvuelve(u, p, { it: IT, u: [e] });
+        if (!prueba || b64(prueba) !== b64(dek)) throw new Error('prueba');
+        muestra(await paraClaude(dek, e));
+      } else {
+        var r = await fetch('llave.json', { cache: 'no-store' });
+        if (!r.ok) { msg('Todavía no hay usuario creado. Pide en el chat el enlace para crearlo.'); return; }
+        var d = await desenvuelve(u, p, await r.json());
+        if (!d) { msg('Usuario o contraseña incorrectos.'); return; }
+        muestra(await paraClaude(d, null));
+      }
+    } catch (x) { msg('No se pudo generar el código. Recarga la página e intenta de nuevo.'); }
+    finally { b.disabled = false; b.textContent = et; }
+  });
+})();
+</script>
+</body>
+</html>

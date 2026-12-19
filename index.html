@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tubo MX</title>
+<meta name="theme-color" content="#14202E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tubo MX">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/leaflet.css?v=1.3.0">
+<script>try { if (localStorage.getItem('tubomx.tema') === 'oscuro') document.documentElement.classList.add('oscuro'); } catch (e) {}</script>
+<style>
+@font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: Plex; src: url(fonts/plex-sans-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Plex; src: url(fonts/plex-sans-600.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+#entrada { --fondo: #EDF1F5; --hoja: #FFF; --tinta: #14202E; --tinta2: #46566A; --linea: #CBD5DF; --pro: #FFC21A; --pro-tinta: #1B1600; --mal: #C8322B;
+  min-height: 100vh; background: var(--fondo); color: var(--tinta); font: 400 16px/1.45 Plex, system-ui, sans-serif; }
+.oscuro #entrada { --fondo: #111A24; --hoja: #1A2633; --tinta: #EEF3F8; --tinta2: #A9B8C8; --linea: #33455A; --mal: #F57F76; }
+.oscuro body { background: #111A24; color-scheme: dark; }
+body { margin: 0; }
+#entrada * { box-sizing: border-box; }
+.e-cab { background: var(--pro); color: var(--pro-tinta); padding: calc(30px + env(safe-area-inset-top, 0px)) 22px 26px; }
+.e-cab img { width: 52px; height: 52px; border-radius: 13px; display: block; }
+.e-cab h1 { font: 800 32px/1.05 Archivo, system-ui, sans-serif; font-stretch: 108%; letter-spacing: -.01em; margin: 16px 0 6px; }
+.e-cab p { margin: 0; font-size: 17px; }
+.e-cuerpo { max-width: 440px; margin: 0 auto; padding: 18px 16px 40px; }
+#f { background: var(--hoja); border-radius: 14px; padding: 16px; }
+#f label { display: block; font-weight: 600; margin: 14px 0 6px; } #f label:first-child { margin-top: 0; }
+#f input[type=text], #f input[type=password] { width: 100%; height: 50px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--linea); background: var(--fondo); color: var(--tinta); font: inherit; font-size: 17px; }
+.pw { position: relative; } .pw input { padding-right: 96px !important; }
+#ver { position: absolute; right: 4px; top: 4px; height: 42px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--tinta2); font: 600 15px Plex, system-ui, sans-serif; cursor: pointer; }
+#f .rec { display: flex; align-items: center; gap: 10px; font-weight: 400; margin-top: 16px; min-height: 44px; cursor: pointer; }
+.rec input { width: 22px; height: 22px; accent-color: #14202E; flex: none; }
+.oscuro .rec input { accent-color: #FFC21A; }
+#ir { width: 100%; min-height: 52px; margin-top: 10px; border: 0; border-radius: 12px; background: var(--tinta); color: var(--fondo); font: 600 17px Plex, system-ui, sans-serif; cursor: pointer; }
+#ir:disabled { opacity: .6; cursor: progress; }
+#entrada :focus-visible { outline: 3px solid #0A84FF; outline-offset: 2px; }
+#msg { min-height: 1.4em; margin: 12px 0 0; color: var(--mal); font-weight: 600; }
+.e-pie { font-size: 14px; color: var(--tinta2); margin: 14px 2px 0; }
+#espera { padding: 30px 22px; color: var(--tinta2); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="entrada">
+  <div class="e-cab">
+    <img src="icons/favicon.svg" alt="">
+    <h1>Tubo MX</h1>
+    <p>Contenido privado</p>
+  </div>
+  <p id="espera" role="status">Abriendo…</p>
+  <div class="e-cuerpo" id="cuerpo" hidden>
+    <form id="f" onsubmit="return false" novalidate>
+      <label for="u">Usuario</label>
+      <input id="u" type="text" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <label for="p">Contraseña</label>
+      <div class="pw"><input id="p" type="password" name="password" autocomplete="current-password" required><button type="button" id="ver" aria-pressed="false" aria-controls="p">Mostrar</button></div>
+      <label class="rec"><input type="checkbox" id="r"><span>Recordarme en este equipo</span></label>
+      <button type="submit" id="ir">Entrar</button>
+      <p id="msg" role="alert" aria-live="assertive"></p>
+    </form>
+    <p class="e-pie">La app viaja cifrada. Sin usuario y contraseña no se puede leer.</p>
+  </div>
+  <noscript><p class="e-pie" style="padding:0 22px">Esta aplicación necesita JavaScript.</p></noscript>
+</div>
+<script>
+(function () {
+  'use strict';
+  /* Entrada cifrada de Tubo MX. llave.json guarda la llave de datos envuelta con PBKDF2-SHA256 (usuario y contraseña).
+     Esa llave abre app.bin (AES-256-GCM), que trae el HTML, el CSS y el JavaScript de la app. Ver herramientas/cifrado.mjs. */
+  var VER = '1.3.0', te = new TextEncoder(), C = window.crypto && window.crypto.subtle, AAD = te.encode('tubomx-llave-v1');
+  var $ = function (i) { return document.getElementById(i); };
+  function d64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function msg(t) { $('msg').textContent = t || ''; }
+  function forma() { $('espera').hidden = true; $('cuerpo').hidden = false; }
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  if (!C || !window.indexedDB || !''.normalize) { forma(); $('f').hidden = true; msg(''); $('cuerpo').insertAdjacentHTML('afterbegin', '<p class="e-pie">Este navegador no puede abrir la app cifrada. Usa Chrome, Safari, Edge o Firefox recientes.</p>'); return; }
+
+  /* Librerías y mapa base: son públicos y se cargan mientras se escribe la contraseña */
+  var deps = ['vendor/leaflet.js', 'vendor/leaflet.markercluster.js', 'js/geo.js'].reduce(function (pr, src) {
+    return pr.then(function () { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src + '?v=' + VER; s.onload = ok; s.onerror = function () { no(new Error('red')); }; document.head.appendChild(s); }); });
+  }, Promise.resolve());
+  deps.catch(function () {});
+
+  /* Recordar en este equipo: la llave se guarda en IndexedDB como CryptoKey no exportable */
+  function idb(op, val) {
+    return new Promise(function (ok, no) {
+      var r = indexedDB.open('tubomx', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('k'); };
+      r.onerror = function () { no(r.error); };
+      r.onsuccess = function () {
+        try {
+          var db = r.result, tx = db.transaction('k', op === 'get' ? 'readonly' : 'readwrite'), s = tx.objectStore('k');
+          var q = op === 'get' ? s.get('llave') : op === 'put' ? s.put(val, 'llave') : s.delete('llave');
+          q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); };
+          tx.oncomplete = function () { db.close(); };
+        } catch (x) { no(x); }
+      };
+    });
+  }
+  async function llave(u, p) {
+    var r = await fetch('llave.json?v=' + VER); if (!r.ok) throw new Error('red');
+    var L = await r.json(), sec = te.encode(u.normalize('NFC').trim().toLowerCase() + '\n' + p.normalize('NFC'));
+    var base = await C.importKey('raw', sec, 'PBKDF2', false, ['deriveKey']);
+    for (var i = 0; i < L.u.length; i++) {
+      var e = L.u[i], k = await C.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: d64(e.s), iterations: L.it }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      try { var raw = await C.decrypt({ name: 'AES-GCM', iv: d64(e.iv), additionalData: AAD }, k, d64(e.k)); return C.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); } catch (x) {}
+    }
+    return null;
+  }
+  async function paquete(k) {
+    var r = await fetch('app.bin?v=' + VER); if (!r.ok) throw new Error('red');
+    var b = new Uint8Array(await r.arrayBuffer());
+    if (b[0] !== 84 || b[1] !== 77 || b[2] !== 88 || b[3] !== 49) throw new Error('formato');
+    var t = await C.decrypt({ name: 'AES-GCM', iv: b.slice(5, 17), additionalData: b.slice(0, 5) }, k, b.slice(17));
+    return JSON.parse(new TextDecoder().decode(t));
+  }
+  function arranca(p) {
+    var st = document.createElement('style');
+    st.textContent = p.css.map(function (f) { return p.archivos[f]; }).join('\n').replace(/url\((['"]?)\.\.\//g, 'url($1');
+    document.head.appendChild(st);
+    document.body.innerHTML = p.archivos[p.html];
+    p.js.forEach(function (f) { var s = document.createElement('script'); s.textContent = p.archivos[f] + '\n//# sourceURL=' + f; document.body.appendChild(s); });
+  }
+  window.tubomxSalir = function () { idb('del').catch(function () {}).then(function () { location.reload(); }); };
+  async function entra(k, recordar) {
+    var p = await paquete(k);
+    try { await deps; } catch (x) { throw new Error('red'); }
+    if (recordar) { try { await idb('put', k); } catch (x) {} }
+    arranca(p);
+  }
+
+  $('ver').onclick = function () { var v = $('p').type === 'password'; $('p').type = v ? 'text' : 'password'; this.textContent = v ? 'Ocultar' : 'Mostrar'; this.setAttribute('aria-pressed', v); };
+  $('f').addEventListener('submit', async function (ev) {
+    ev.preventDefault(); msg('');
+    var u = $('u').value, p = $('p').value, b = $('ir');
+    if (!u.trim() || !p) return msg('Escribe tu usuario y tu contraseña.');
+    b.disabled = true; b.textContent = 'Comprobando…';
+    try {
+      var k = await llave(u, p);
+      if (!k) { msg('Usuario o contraseña incorrectos.'); return; }
+      b.textContent = 'Abriendo…';
+      await entra(k, $('r').checked);
+    } catch (x) { msg(x && x.message === 'red' ? 'No se pudo descargar la app. Revisa tu conexión.' : 'No se pudo abrir la app. Recarga la página.'); }
+    finally { if (document.body.contains(b)) { b.disabled = false; b.textContent = 'Entrar'; } }
+  });
+
+  idb('get').then(function (k) {
+    if (!k) return forma();
+    return entra(k, false).catch(function (x) { forma(); if (x && x.message === 'red') msg('No se pudo descargar la app. Revisa tu conexión.'); else idb('del').catch(function () {}); });
+  }, forma);
+})();
+</script>
+</body>
+</html>
