@@ -1,5 +1,5 @@
 /* Guarda la app para usarla sin conexión. Solo guarda la entrada y archivos cifrados o públicos. La versión la sube herramientas/cifrado.mjs. */
-var VERSION = 'tubomx-1.3.0', V = '?v=1.3.0';
+var VERSION = 'tubomx-1.3.1', V = '?v=1.3.1';
 var ARCH = ['./', 'index.html', 'manifest.webmanifest', 'vendor/leaflet.css' + V, 'vendor/leaflet.js' + V, 'vendor/leaflet.markercluster.js' + V, 'js/geo.js' + V, 'app.bin' + V, 'llave.json' + V,
   'fonts/archivo.woff2', 'fonts/plex-sans-400.woff2', 'fonts/plex-sans-500.woff2', 'fonts/plex-sans-600.woff2', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ARCH.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); })); });
