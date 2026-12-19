@@ -11,6 +11,7 @@
      3. node herramientas/cifrado.mjs abrir 'TMX1.…'    guarda la llave en .llave/ y descifra app.bin en fuente/.
      4. Edita fuente/, sube VERSION en fuente/js/app.js y corre: node herramientas/cifrado.mjs cerrar
      5. Sube solo lo cifrado. fuente/ y .llave/ están en .gitignore: nunca deben subirse.
+   Para agregar un usuario: sesion --agregar; el dueño escribe sus datos y los del usuario nuevo.
    Otros: historial (cifra un git bundle en historial.bin), historial-abrir, olvidar (borra .llave/ y fuente/). */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -57,8 +58,8 @@ function sesion() {
   fs.mkdirSync(LL, { recursive: true, mode: 0o700 });
   const ec = crypto.createECDH('prime256v1'); ec.generateKeys();
   fs.writeFileSync(path.join(LL, 'sesion.json'), JSON.stringify({ d: b64(ec.getPrivateKey()), p: b64(ec.getPublicKey()) }), { mode: 0o600 });
-  const nueva = !existe('llave.json') || process.argv.includes('--nueva');
-  console.log(SITIO + 'llave.html#' + (nueva ? 'nueva&' : '') + 'pk=' + b64(ec.getPublicKey()));
+  const nueva = !existe('llave.json') || process.argv.includes('--nueva'), agrega = process.argv.includes('--agregar');
+  console.log(SITIO + 'llave.html#' + (nueva ? 'nueva&' : agrega ? 'agregar&' : '') + 'pk=' + b64(ec.getPublicKey()));
 }
 
 function abrir(codigo) {
@@ -82,6 +83,14 @@ function abrir(codigo) {
     if (existe('llave.json') && !process.argv.includes('--reemplazar')) throw new Error('Ya hay llave.json. Usa --reemplazar solo si el dueño quiere empezar de cero.');
     fs.writeFileSync(path.join(RAIZ, 'llave.json'), JSON.stringify({ v: 1, it: IT, u: [o.e] }) + '\n');
     console.log('llave.json creado con el usuario nuevo.');
+  }
+  if (o.m === 'agregar') {
+    const fd = path.join(LL, 'dek');
+    if (fs.existsSync(fd) && !crypto.timingSafeEqual(fs.readFileSync(fd), llave)) throw new Error('La llave no coincide con la de esta app.');
+    const L = JSON.parse(lee('llave.json'));
+    if (L.u.some(x => x.s === o.e.s)) throw new Error('Ese usuario ya estaba agregado.');
+    L.u.push(o.e); fs.writeFileSync(path.join(RAIZ, 'llave.json'), JSON.stringify(L) + '\n');
+    console.log('Usuario agregado a llave.json. Ahora hay ' + L.u.length + '.');
   }
   fs.mkdirSync(LL, { recursive: true, mode: 0o700 });
   fs.writeFileSync(path.join(LL, 'dek'), llave, { mode: 0o600 });

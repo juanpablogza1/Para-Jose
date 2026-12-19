@@ -52,6 +52,16 @@ ol { margin: 14px 0 0; padding-left: 22px; } li { margin: 4px 0; }
     <input id="u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <label for="p">Contraseña</label>
     <input id="p" name="password" type="password" autocomplete="current-password" required>
+    <div id="otro" hidden>
+      <h2 style="margin-top:22px">Usuario nuevo</h2>
+      <label for="nu">Usuario nuevo</label>
+      <input id="nu" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label for="np">Contraseña nueva</label>
+      <input id="np" type="password" autocomplete="new-password">
+      <label for="np2">Repite la contraseña nueva</label>
+      <input id="np2" type="password" autocomplete="new-password">
+      <p class="nota">Mínimo 12 caracteres. Lo mejor es que la persona nueva la escriba ella misma.</p>
+    </div>
     <div id="dos" hidden>
       <label for="p2">Repite la contraseña</label>
       <input id="p2" type="password" autocomplete="new-password">
@@ -74,7 +84,7 @@ ol { margin: 14px 0 0; padding-left: 22px; } li { margin: 4px 0; }
   var IT = 600000, te = new TextEncoder(), C = window.crypto && window.crypto.subtle;
   var AAD = te.encode('tubomx-llave-v1'), AADC = te.encode('tubomx-claude-v1');
   var $ = function (i) { return document.getElementById(i); };
-  var q = new URLSearchParams(location.hash.slice(1)), pk = q.get('pk'), nueva = q.has('nueva');
+  var q = new URLSearchParams(location.hash.slice(1)), pk = q.get('pk'), nueva = q.has('nueva'), agrega = q.has('agregar');
   function b64(u) { var s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function d64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function texto(t, d) { $('t').textContent = t; $('d').textContent = d; }
@@ -97,7 +107,7 @@ ol { margin: 14px 0 0; padding-left: 22px; } li { margin: 4px 0; }
     return null;
   }
   /* La llave de datos viaja cifrada para la sesión de Claude que generó el enlace (ECDH P-256 y HKDF) */
-  async function paraClaude(dek, e) {
+  async function paraClaude(dek, e, modo) {
     var pub = await C.importKey('raw', d64(pk), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
     var ef = await C.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
     var bits = await C.deriveBits({ name: 'ECDH', public: pub }, ef.privateKey, 256);
@@ -108,12 +118,12 @@ ol { margin: 14px 0 0; padding-left: 22px; } li { margin: 4px 0; }
     var pl = new Uint8Array(64); pl.set(dek, 0); pl.set(h, 32);
     var iv = crypto.getRandomValues(new Uint8Array(12));
     var c = new Uint8Array(await C.encrypt({ name: 'AES-GCM', iv: iv, additionalData: AADC }, k, pl));
-    return 'TMX1.' + b64(te.encode(JSON.stringify({ v: 1, m: e ? 'nueva' : 'acceso', e: e, p: b64(efp), iv: b64(iv), c: b64(c) })));
+    return 'TMX1.' + b64(te.encode(JSON.stringify({ v: 1, m: modo, e: e, p: b64(efp), iv: b64(iv), c: b64(c) })));
   }
   function muestra(cod) {
     $('f').hidden = true; $('res').hidden = false; $('cod').value = cod;
-    texto(nueva ? 'Usuario creado' : 'Acceso listo', 'Falta un paso: pega el código en el chat.');
-    $('p').value = ''; if ($('p2')) $('p2').value = '';
+    texto(nueva || agrega ? 'Usuario creado' : 'Acceso listo', 'Falta un paso: pega el código en el chat.');
+    ['p', 'p2', 'np', 'np2'].forEach(function (i) { $(i).value = ''; });
   }
   $('cp').onclick = function () {
     var t = $('cod'); t.focus(); t.select();
@@ -129,6 +139,9 @@ ol { margin: 14px 0 0; padding-left: 22px; } li { margin: 4px 0; }
   if (nueva) {
     texto('Crea tu usuario', 'Elige el usuario y la contraseña con los que se abrirá la app. Tu contraseña no sale de este teléfono.');
     $('dos').hidden = false; $('p').setAttribute('autocomplete', 'new-password'); $('ir').textContent = 'Crear usuario';
+  } else if (agrega) {
+    texto('Agrega un usuario', 'Primero escribe tu usuario y contraseña; luego los del usuario nuevo. Nada sale de este teléfono.');
+    $('otro').hidden = false; $('ir').textContent = 'Crear usuario nuevo';
   } else {
     texto('Dale acceso a Claude', 'Escribe tu usuario y contraseña. Se comprueban aquí mismo y no salen de este teléfono.');
     $('ir').textContent = 'Generar código';
@@ -145,19 +158,31 @@ ol { margin: 14px 0 0; padding-left: 22px; } li { margin: 4px 0; }
       if (p.normalize('NFC').trim().toLowerCase() === nu) return msg('La contraseña no puede ser igual al usuario.');
       if (p !== $('p2').value) return msg('Las contraseñas no coinciden.');
     }
+    var nn = $('nu').value, np = $('np').value, nnu = nn.normalize('NFC').trim().toLowerCase();
+    if (agrega) {
+      if (nnu.length < 3) return msg('El usuario nuevo necesita al menos 3 caracteres.');
+      if (nnu === nu) return msg('El usuario nuevo debe ser distinto al tuyo.');
+      if (np.length < 12) return msg('La contraseña nueva necesita al menos 12 caracteres.');
+      if (np.normalize('NFC').trim().toLowerCase() === nnu) return msg('La contraseña nueva no puede ser igual al usuario.');
+      if (np !== $('np2').value) return msg('Las contraseñas nuevas no coinciden.');
+    }
     var b = $('ir'), et = b.textContent; b.disabled = true; b.textContent = 'Un momento…';
     try {
       if (nueva) {
         var dek = crypto.getRandomValues(new Uint8Array(32)), e = await envuelve(u, p, dek);
         var prueba = await desenvuelve(u, p, { it: IT, u: [e] });
         if (!prueba || b64(prueba) !== b64(dek)) throw new Error('prueba');
-        muestra(await paraClaude(dek, e));
+        muestra(await paraClaude(dek, e, 'nueva'));
       } else {
         var r = await fetch('llave.json', { cache: 'no-store' });
         if (!r.ok) { msg('Todavía no hay usuario creado. Pide en el chat el enlace para crearlo.'); return; }
         var d = await desenvuelve(u, p, await r.json());
-        if (!d) { msg('Usuario o contraseña incorrectos.'); return; }
-        muestra(await paraClaude(d, null));
+        if (!d) { msg('Tu usuario o contraseña son incorrectos.'); return; }
+        if (agrega) {
+          var en = await envuelve(nn, np, d), pr = await desenvuelve(nn, np, { it: IT, u: [en] });
+          if (!pr || b64(pr) !== b64(d)) throw new Error('prueba');
+          muestra(await paraClaude(d, en, 'agregar'));
+        } else muestra(await paraClaude(d, null, 'acceso'));
       }
     } catch (x) { msg('No se pudo generar el código. Recarga la página e intenta de nuevo.'); }
     finally { b.disabled = false; b.textContent = et; }
